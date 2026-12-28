@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>证得清 · 消费维权证据整理与投诉信生成 · V3</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f4f6f8;
+    color: #1f2937;
+    line-height: 1.6;
+  }
+  header {
+    background: #14532d;
+    color: #fff;
+    padding: 24px 16px;
+    text-align: center;
+  }
+  header h1 { margin: 0; font-size: 1.6rem; }
+  header p { margin: 6px 0 0; opacity: .9; font-size: .95rem; }
+  main {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 16px;
+    display: grid;
+    gap: 16px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  }
+  .card h2 { margin: 0 0 12px; font-size: 1.15rem; }
+  .notice {
+    background: #fff7e6;
+    border: 1px solid #f0c36d;
+    font-size: .9rem;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .form-grid label,
+  .inline-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: .9rem;
+    font-weight: 600;
+  }
+  .form-grid input,
+  .form-grid select,
+  .form-grid textarea,
+  .inline-form input,
+  .inline-form select,
+  .inline-form textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    background: #fff;
+  }
+  .form-grid textarea { resize: vertical; min-height: 70px; }
+  .inline-form textarea { resize: vertical; min-height: 54px; }
+  .full { grid-column: 1 / -1; }
+  .form-actions,
+  .actions-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  button {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #15803d;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+  }
+  button:hover { background: #166534; }
+  button.secondary { background: #e5e7eb; color: #111827; }
+  button.secondary:hover { background: #d1d5db; }
+  button.danger { background: #dc2626; padding: 4px 10px; font-size: .85rem; }
+  button.danger:hover { background: #b91c1c; }
+  button.small { padding: 4px 10px; font-size: .85rem; }
+  .msg { min-height: 1.2em; margin: 8px 0 0; font-size: .9rem; color: #b91c1c; }
+  .msg.ok { color: #047857; }
+  .list-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  #stats, #evidence-stats, #timeline-stats { font-size: .9rem; color: #475569; }
+  .item {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    background: #fafafa;
+  }
+  .item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .item-meta { font-size: .9rem; color: #475569; margin-top: 4px; }
+  .item-note { font-size: .9rem; margin-top: 4px; color: #334155; }
+  .empty { color: #64748b; font-size: .95rem; }
+  .inline-form {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin-top: 8px;
+  }
+  .inline-form label { flex: 1 1 150px; }
+  textarea#letter-output {
+    width: 100%;
+    min-height: 280px;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    resize: vertical;
+    margin-top: 8px;
+  }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .9rem;
+    margin-top: 6px;
+  }
+  .missing-box {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-top: 8px;
+    font-size: .9rem;
+    color: #475569;
+  }
+  .tag {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: .78rem;
+    background: #e2e8f0;
+    color: #334155;
+    margin-left: 6px;
+  }
+  .tag.has { background: #dcfce7; color: #166534; }
+  .tag.miss { background: #fee2e2; color: #991b1b; }
+  .case-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    background: #fafafa;
+  }
+  .case-item.active {
+    border-color: #15803d;
+    background: #f0fdf4;
+  }
+  .search-input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    margin-top: 8px;
+  }
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.35rem; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>证得清</h1>
+    <p>消费维权证据整理与投诉信生成 · V3</p>
+  </header>
+
+  <main>
+    <section class="card notice">
+      <strong>隐私与免责提示：</strong>请使用化名和模拟数据测试，不要填写真实身份证号、手机号、门牌号等敏感信息。本工具只做事实整理、证据清单和投诉信模板生成，不提供法律结论，不保证投诉结果。数据只保存在当前浏览器，不上传服务器。
+    </section>
+
+    <section class="card">
+      <div class="list-head">
+        <h2>案件列表</h2>
+        <button id="new-case" class="secondary small">新建案件</button>
+      </div>
+      <div id="case-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>一、当前案件信息</h2>
+      <form id="case-form">
+        <div class="form-grid">
+          <label>
+            商家/平台化名
+            <input id="merchant" type="text" placeholder="如：某电商店铺A" required />
+          </label>
+          <label>
+            消费类型
+            <select id="category">
+              <option>网购</option>
+              <option>外卖</option>
+              <option>线下门店</option>
+              <option>维修/家政</option>
+              <option>预付卡</option>
+              <option>其他</option>
+            </select>
+          </label>
+          <label>
+            案件状态
+            <select id="status">
+              <option>整理中</option>
+              <option>已投诉</option>
+              <option>已解决</option>
+            </select>
+          </label>
+          <label>
+            涉及金额（元）
+            <input id="amount" type="number" min="0" step="0.01" placeholder="如：299" required />
+          </label>
+          <label>
+            消费/服务日期
+            <input id="date" type="date" required />
+          </label>
+          <label class="full">
+            问题描述
+            <textarea id="issue" placeholder="按事实写：买了什么、发生了什么、对方怎么回应" required></textarea>
+          </label>
+          <label class="full">
+            你的诉求
+            <textarea id="demand" placeholder="如：退款、换货、补发、赔偿、道歉并整改" required></textarea>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit">保存当前案件信息</button>
+          <button type="button" id="clear-all" class="danger">清空当前案件</button>
+        </div>
+        <p id="case-msg" class="msg" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="list-head">
+        <h2>二、证据清单</h2>
+        <span id="evidence-stats"></span>
+      </div>
+      <div class="inline-form">
+        <label>
+          证据名称
+          <input id="evidence-name" type="text" placeholder="如：订单截图、聊天记录、付款凭证" />
+        </label>
+        <label>
+          证据分类
+          <select id="evidence-category">
+            <option>订单</option>
+            <option>付款</option>
+            <option>聊天</option>
+            <option>照片</option>
+            <option>录音</option>
+            <option>其他</option>
+          </select>
+        </label>
+        <label>
+          备注（可选）
+          <input id="evidence-note" type="text" placeholder="如：已保存原图" />
+        </label>
+        <button type="button" id="add-evidence">添加证据</button>
+      </div>
+      <p id="evidence-msg" class="msg" role="alert"></p>
+      <div id="evidence-missing" class="missing-box"></div>
+      <input id="evidence-search" class="search-input" type="text" placeholder="搜索证据名称/分类/备注" />
+      <div id="evidence-list"></div>
+    </section>
+
+    <section class="card">
+      <div class="list-head">
+        <h2>三、沟通时间线</h2>
+        <span id="timeline-stats"></span>
+      </div>
+      <div class="inline-form">
+        <label>
+          沟通时间
+          <input id="talk-time" type="datetime-local" />
+        </label>
+        <label>
+          方式
+          <select id="talk-channel">
+            <option>平台客服</option>
+            <option>电话</option>
+            <option>微信/聊天</option>
+            <option>线下</option>
+            <option>其他</option>
+          </select>
+        </label>
+        <label>
+          对方
+          <input id="talk-who" type="text" placeholder="如：客服A" />
+        </label>
+        <label>
+          内容摘要
+          <input id="talk-summary" type="text" placeholder="如：对方称需等待48小时" />
+        </label>
+        <label>
+          结果
+          <input id="talk-result" type="text" placeholder="如：未解决/部分退款" />
+        </label>
+        <button type="button" id="add-talk">添加沟通记录</button>
+        <button type="button" id="cancel-talk-edit" class="secondary" style="display:none;">取消编辑</button>
+      </div>
+      <p id="talk-msg" class="msg" role="alert"></p>
+      <input id="timeline-search" class="search-input" type="text" placeholder="搜索沟通摘要/对方/结果" />
+      <div id="timeline-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>四、投诉信模板</h2>
+      <div class="actions-row">
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:.9rem;font-weight:600;">
+          投诉信版本
+          <select id="letter-version" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;">
+            <option value="platform">平台客服版</option>
+            <option value="12315">12315/监管版</option>
+          </select>
+        </label>
+      </div>
+      <p class="empty">根据当前案件、证据和时间线生成投诉信草稿，请自行核对事实后再使用。</p>
+      <div class="actions-row">
+        <button id="gen-letter">生成投诉信草稿</button>
+        <button id="copy-letter" class="secondary">复制投诉信</button>
+        <button id="print-letter" class="secondary">打印投诉信</button>
+      </div>
+      <textarea id="letter-output" readonly placeholder="点击“生成投诉信草稿”后显示在这里"></textarea>
+    </section>
+
+    <section class="card">
+      <h2>五、导出</h2>
+      <p class="empty">导出 Markdown，包含当前案件信息、证据清单、沟通时间线和当前版本投诉信草稿。</p>
+      <button id="export-md">导出 Markdown</button>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'zhengdeqing_v3';
+    let state = { cases: [], currentCaseId: '' };
+    let editingTalkId = null;
+    let msgTimer = {};
+
+    const evidenceSuggestions = {
+      '网购': ['订单截图', '付款凭证', '商品页面/宣传截图', '聊天记录', '物流记录'],
+      '外卖': ['订单截图', '餐品照片', '支付记录', '平台沟通记录'],
+      '线下门店': ['小票/发票', '付款记录', '商品/服务照片', '沟通记录'],
+      '维修/家政': ['服务单/合同', '付款记录', '问题照片/视频', '沟通记录'],
+      '预付卡': ['办卡协议', '付款记录', '余额截图', '沟通记录'],
+      '其他': ['付款凭证', '沟通记录', '相关照片/截图']
+    };
+
+    function newCaseObject(merchant) {
+      return {
+        id: 'c_' + Date.now().toString() + Math.random().toString(16).slice(2, 6),
+        merchant: merchant || '',
+        category: '网购',
+        status: '整理中',
+        amount: '',
+        date: '',
+        issue: '',
+        demand: '',
+        evidence: [],
+        timeline: [],
+        createdAt: Date.now()
+      };
+    }
+
+    function currentCase() {
+      return state.cases.find(c => c.id === state.currentCaseId) || null;
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.cases)) {
+            state.cases = parsed.cases.map(c => {
+              const base = newCaseObject(c.merchant);
+              const merged = Object.assign(base, c);
+              if (!Array.isArray(merged.evidence)) merged.evidence = [];
+              if (!Array.isArray(merged.timeline)) merged.timeline = [];
+              return merged;
+            });
+            state.currentCaseId = parsed.currentCaseId || (state.cases[0] ? state.cases[0].id : '');
+          }
+        }
+      } catch (e) {
+        state = { cases: [], currentCaseId: '' };
+      }
+      if (!state.cases.length) {
+        const c = newCaseObject('');
+        state.cases.push(c);
+        state.currentCaseId = c.id;
+        saveData();
+      }
+      if (!state.cases.find(c => c.id === state.currentCaseId)) {
+        state.currentCaseId = state.cases[0].id;
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showMsg('case-msg', '保存失败：浏览器可能禁用了本地存储。');
+      }
+    }
+
+    function showMsg(id, text, kind) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'msg ' + (kind || '');
+      if (msgTimer[id]) clearTimeout(msgTimer[id]);
+      msgTimer[id] = setTimeout(function () {
+        el.textContent = '';
+        el.className = 'msg';
+      }, 3000);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      const pad = n => String(n).padStart(2, '0');
+      return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+        ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    function renderCaseList() {
+      const list = document.getElementById('case-list');
+      if (!state.cases.length) {
+        list.innerHTML = '<p class="empty">还没有案件，点“新建案件”开始。</p>';
+        return;
+      }
+      list.innerHTML = state.cases.map(function (c) {
+        const active = c.id === state.currentCaseId ? ' active' : '';
+        return '<div class="case-item' + active + '">' +
+          '<div class="item-head">' +
+            '<strong>' + escapeHtml(c.merchant || '未命名案件') + '</strong>' +
+            '<div>' +
+              '<button class="secondary small" data-switch="' + escapeHtml(c.id) + '">' +
+                (c.id === state.currentCaseId ? '当前' : '切换') +
+              '</button> ' +
+              '<button class="danger" data-delcase="' + escapeHtml(c.id) + '">删除</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="item-meta">' + escapeHtml(c.category || '') +
+            ' · ' + escapeHtml(c.status || '整理中') +
+            ' · ' + escapeHtml(String(c.amount || '未填')) + ' 元' +
+            ' · ' + escapeHtml(c.date || '未填日期') + '</div>' +
+        '</div>';
+      }).join('');
+
+      list.querySelectorAll('button[data-switch]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const id = btn.getAttribute('data-switch');
+          if (id === state.currentCaseId) return;
+          state.currentCaseId = id;
+          saveData();
+          resetTalkForm();
+          renderAll();
+        });
+      });
+      list.querySelectorAll('button[data-delcase]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const id = btn.getAttribute('data-delcase');
+          const target = state.cases.find(c => c.id === id);
+          if (!target) return;
+          if (!confirm('确定删除案件“' + (target.merchant || '未命名案件') + '”吗？此操作不可恢复。')) return;
+          state.cases = state.cases.filter(c => c.id !== id);
+          if (!state.cases.length) {
+            const c = newCaseObject('');
+            state.cases.push(c);
+            state.currentCaseId = c.id;
+          } else if (state.currentCaseId === id) {
+            state.currentCaseId = state.cases[0].id;
+          }
+          saveData();
+          resetTalkForm();
+          renderAll();
+        });
+      });
+    }
+
+    function fillCaseForm() {
+      const c = currentCase();
+      if (!c) return;
+      document.getElementById('merchant').value = c.merchant || '';
+      document.getElementById('category').value = c.category || '网购';
+      document.getElementById('status').value = c.status || '整理中';
+      document.getElementById('amount').value = c.amount || '';
+      document.getElementById('date').value = c.date || '';
+      document.getElementById('issue').value = c.issue || '';
+      document.getElementById('demand').value = c.demand || '';
+    }
+
+    function renderEvidenceMissing() {
+      const box = document.getElementById('evidence-missing');
+      const c = currentCase();
+      if (!box || !c) return;
+      const list = evidenceSuggestions[c.category] || evidenceSuggestions['其他'];
+      const existing = c.evidence.map(e => e.name).join(' ');
+      const missing = list.filter(s => !existing.includes(s));
+      if (!c.evidence.length) {
+        box.textContent = '证据建议：' + list.join('、') + '（仅供参考，按实际情况补充）';
+        return;
+      }
+      if (!missing.length) {
+        box.textContent = '常见证据建议已基本覆盖，请继续核对原件。';
+        return;
+      }
+      box.textContent = '可能还缺：' + missing.join('、') + '（仅供参考，按实际情况补充）';
+    }
+
+    function renderEvidence() {
+      const list = document.getElementById('evidence-list');
+      const stats = document.getElementById('evidence-stats');
+      const c = currentCase();
+      if (!c) return;
+      renderEvidenceMissing();
+
+      if (!c.evidence.length) {
+        list.innerHTML = '<p class="empty">还没有证据条目。建议先列出订单、付款、聊天、照片、录音等。</p>';
+        stats.textContent = '';
+        return;
+      }
+      const kw = (document.getElementById('evidence-search').value || '').trim().toLowerCase();
+      const filtered = c.evidence.filter(function (e) {
+        if (!kw) return true;
+        return ((e.name || '') + ' ' + (e.category || '') + ' ' + (e.note || '')).toLowerCase().includes(kw);
+      });
+
+      const hasCount = c.evidence.filter(e => e.has).length;
+      const byCat = {};
+      c.evidence.forEach(e => {
+        const cat = e.category || '其他';
+        byCat[cat] = (byCat[cat] || 0) + 1;
+      });
+      const catText = Object.keys(byCat).map(k => k + ' ' + byCat[k]).join('，');
+      stats.textContent = '共 ' + c.evidence.length + ' 项，已具备 ' + hasCount + ' 项' +
+        (catText ? '（' + catText + '）' : '') +
+        (kw ? '，当前显示 ' + filtered.length + ' 项' : '');
+
+      if (!filtered.length) {
+        list.innerHTML = '<p class="empty">没有匹配“' + escapeHtml(kw) + '”的证据。</p>';
+        return;
+      }
+
+      list.innerHTML = filtered.map(function (e) {
+        const tag = e.has
+          ? '<span class="tag has">已具备</span>'
+          : '<span class="tag miss">待补充</span>';
+        return '<div class="item">' +
+          '<div class="item-head">' +
+            '<strong>' + escapeHtml(e.name) + tag + '</strong>' +
+            '<button class="danger" data-eid="' + escapeHtml(e.id) + '">删除</button>' +
+          '</div>' +
+          '<div class="item-meta">分类：' + escapeHtml(e.category || '其他') + '</div>' +
+          '<label class="checkbox-row">' +
+            '<input type="checkbox" data-eid-check="' + escapeHtml(e.id) + '" ' + (e.has ? 'checked' : '') + ' /> 已具备' +
+          '</label>' +
+          (e.note ? '<div class="item-note">备注：' + escapeHtml(e.note) + '</div>' : '') +
+        '</div>';
+      }).join('');
+
+      list.querySelectorAll('button[data-eid]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const id = btn.getAttribute('data-eid');
+          if (confirm('确定删除这项证据吗？')) {
+            c.evidence = c.evidence.filter(e => String(e.id) !== String(id));
+            saveData();
+            renderEvidence();
+            renderCaseList();
+          }
+        });
+      });
+      list.querySelectorAll('input[data-eid-check]').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+          const id = cb.getAttribute('data-eid-check');
+          const item = c.evidence.find(e => String(e.id) === String(id));
+          if (item) {
+            item.has = cb.checked;
+            saveData();
+            renderEvidence();
+          }
+        });
+      });
+    }
+
+    function resetTalkForm() {
+      editingTalkId = null;
+      document.getElementById('add-talk').textContent = '添加沟通记录';
+      document.getElementById('cancel-talk-edit').style.display = 'none';
+      document.getElementById('talk-time').value = '';
+      document.getElementById('talk-who').value = '';
+      document.getElementById('talk-summary').value = '';
+      document.getElementById('talk-result').value = '';
+    }
+
+    function renderTimeline() {
+      const list = document.getElementById('timeline-list');
+      const stats = document.getElementById('timeline-stats');
+      const c = currentCase();
+      if (!c) return;
+
+      if (!c.timeline.length) {
+        list.innerHTML = '<p class="empty">还没有沟通记录。按时间顺序记录对方回应，方便写投诉信。</p>';
+        stats.textContent = '';
+        return;
+      }
+
+      const kw = (document.getElementById('timeline-search').value || '').trim().toLowerCase();
+      const filtered = c.timeline.filter(function (t) {
+        if (!kw) return true;
+        return ((t.summary || '') + ' ' + (t.who || '') + ' ' + (t.result || '') + ' ' + (t.channel || '')).toLowerCase().includes(kw);
+      });
+
+      stats.textContent = '共 ' + c.timeline.length + ' 条' +
+        (kw ? '，当前显示 ' + filtered.length + ' 条' : '');
+
+      if (!filtered.length) {
+        list.innerHTML = '<p class="empty">没有匹配“' + escapeHtml(kw) + '”的沟通记录。</p>';
+        return;
+      }
+
+      const sorted = filtered.slice().sort(function (a, b) {
+        return new Date(b.time) - new Date(a.time);
+      });
+
+      list.innerHTML = sorted.map(function (t) {
+        return '<div class="item">' +
+          '<div class="item-head">' +
+            '<strong>' + escapeHtml(formatDateTime(t.time)) + '</strong>' +
+            '<div>' +
+              '<button class="secondary small" data-tid-edit="' + escapeHtml(t.id) + '">编辑</button> ' +
+              '<button class="danger" data-tid="' + escapeHtml(t.id) + '">删除</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="item-meta">方式：' + escapeHtml(t.channel) +
+            ' · 对方：' + escapeHtml(t.who || '未填') +
+            ' · 结果：' + escapeHtml(t.result || '未填') + '</div>' +
+          '<div class="item-note">摘要：' + escapeHtml(t.summary || '未填') + '</div>' +
+        '</div>';
+      }).join('');
+
+      list.querySelectorAll('button[data-tid-edit]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const id = btn.getAttribute('data-tid-edit');
+          const item = c.timeline.find(t => String(t.id) === String(id));
+          if (!item) return;
+          editingTalkId = item.id;
+          document.getElementById('talk-time').value = item.time;
+          document.getElementById('talk-channel').value = item.channel;
+          document.getElementById('talk-who').value = item.who || '';
+          document.getElementById('talk-summary').value = item.summary || '';
+          document.getElementById('talk-result').value = item.result || '';
+          document.getElementById('add-talk').textContent = '保存修改';
+          document.getElementById('cancel-talk-edit').style.display = 'inline-block';
+        });
+      });
+
+      list.querySelectorAll('button[data-tid]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const id = btn.getAttribute('data-tid');
+          if (confirm('确定删除这条沟通记录吗？')) {
+            c.timeline = c.timeline.filter(t => String(t.id) !== String(id));
+            if (String(editingTalkId) === String(id)) resetTalkForm();
+            saveData();
+            renderTimeline();
+            renderCaseList();
+          }
+        });
+      });
+    }
+
+    function renderAll() {
+      renderCaseList();
+      fillCaseForm();
+      renderEvidence();
+      renderTimeline();
+    }
+
+    document.getElementById('new-case').addEventListener('click', function () {
+      const name = prompt('请输入新案件的商家/平台化名（可留空，之后再填）：', '');
+      if (name === null) return;
+      const c = newCaseObject((name || '').trim());
+      state.cases.push(c);
+      state.currentCaseId = c.id;
+      saveData();
+      resetTalkForm();
+      renderAll();
+      showMsg('case-msg', '已新建案件，请填写信息并保存。', 'ok');
+    });
+
+    document.getElementById('case-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const c = currentCase();
+      if (!c) return;
+      const merchant = document.getElementById('merchant').value.trim();
+      const amount = document.getElementById('amount').value;
+      const date = document.getElementById('date').value;
+      const issue = document.getElementById('issue').value.trim();
+      const demand = document.getElementById('demand').value.trim();
+      if (!merchant) { showMsg('case-msg', '请填写商家/平台化名。'); return; }
+      if (amount === '' || Number(amount) < 0) { showMsg('case-msg', '请填写有效金额。'); return; }
+      if (!date) { showMsg('case-msg', '请选择消费/服务日期。'); return; }
+      if (!issue) { showMsg('case-msg', '请填写问题描述。'); return; }
+      if (!demand) { showMsg('case-msg', '请填写你的诉求。'); return; }
+
+      c.merchant = merchant;
+      c.category = document.getElementById('category').value;
+      c.status = document.getElementById('status').value;
+      c.amount = amount;
+      c.date = date;
+      c.issue = issue;
+      c.demand = demand;
+      saveData();
+      renderCaseList();
+      renderEvidenceMissing();
+      showMsg('case-msg', '当前案件信息已保存到本机。', 'ok');
+    });
+
+    document.getElementById('clear-all').addEventListener('click', function () {
+      const c = currentCase();
+      if (!c) return;
+      if (!confirm('确定清空当前案件的全部内容吗？案件本身保留，但信息、证据、沟通记录会被清空。')) return;
+      c.merchant = '';
+      c.category = '网购';
+      c.status = '整理中';
+      c.amount = '';
+      c.date = '';
+      c.issue = '';
+      c.demand = '';
+      c.evidence = [];
+      c.timeline = [];
+      saveData();
+      resetTalkForm();
+      document.getElementById('letter-output').value = '';
+      renderAll();
+      showMsg('case-msg', '已清空当前案件内容。', 'ok');
+    });
+
+    document.getElementById('add-evidence').addEventListener('click', function () {
+      const c = currentCase();
+      if (!c) return;
+      const name = document.getElementById('evidence-name').value.trim();
+      const category = document.getElementById('evidence-category').value;
+      const note = document.getElementById('evidence-note').value.trim();
+      if (!name) { showMsg('evidence-msg', '请填写证据名称。'); return; }
+      c.evidence.push({
+        id: Date.now().toString() + Math.random().toString(16).slice(2),
+        name: name,
+        category: category,
+        note: note,
+        has: false
+      });
+      saveData();
+      renderEvidence();
+      renderCaseList();
+      document.getElementById('evidence-name').value = '';
+      document.getElementById('evidence-note').value = '';
+      showMsg('evidence-msg', '已添加证据。', 'ok');
+    });
+
+    document.getElementById('add-talk').addEventListener('click', function () {
+      const c = currentCase();
+      if (!c) return;
+      const time = document.getElementById('talk-time').value;
+      const channel = document.getElementById('talk-channel').value;
+      const who = document.getElementById('talk-who').value.trim();
+      const summary = document.getElementById('talk-summary').value.trim();
+      const result = document.getElementById('talk-result').value.trim();
+      if (!time) { showMsg('talk-msg', '请选择沟通时间。'); return; }
+      if (!summary) { showMsg('talk-msg', '请填写内容摘要。'); return; }
+
+      if (editingTalkId) {
+        const item = c.timeline.find(t => String(t.id) === String(editingTalkId));
+        if (item) {
+          item.time = time;
+          item.channel = channel;
+          item.who = who;
+          item.summary = summary;
+          item.result = result;
+        }
+        saveData();
+        renderTimeline();
+        resetTalkForm();
+        showMsg('talk-msg', '已保存修改。', 'ok');
+        return;
+      }
+
+      c.timeline.push({
+        id: Date.now().toString() + Math.random().toString(16).slice(2),
+        time: time, channel: channel, who: who, summary: summary, result: result
+      });
+      saveData();
+      renderTimeline();
+      renderCaseList();
+      document.getElementById('talk-summary').value = '';
+      document.getElementById('talk-result').value = '';
+      showMsg('talk-msg', '已添加沟通记录。', 'ok');
+    });
+
+    document.getElementById('cancel-talk-edit').addEventListener('click', function () {
+      resetTalkForm();
+    });
+
+    function buildLetter(version) {
+      version = version || 'platform';
+      const c = currentCase();
+      if (!c) return '没有当前案件。';
+      const hasCase = c.merchant && c.issue && c.demand;
+      if (!hasCase) {
+        return '请先保存当前案件信息（商家、问题描述、诉求）后再生成投诉信草稿。';
+      }
+      const evidenceHas = c.evidence.filter(e => e.has);
+      const evidenceMissing = c.evidence.filter(e => !e.has);
+      const sorted = c.timeline.slice().sort(function (a, b) {
+        return new Date(a.time) - new Date(b.time);
+      });
+      let text = '';
+      text += (version === '12315' ? '投诉信草稿（12315/监管版）\n\n' : '投诉信草稿（平台客服版）\n\n');
+      text += '投诉人：【请填写称呼，可用化名】\n';
+      text += '被投诉方：' + c.merchant + '\n';
+      text += '消费类型：' + c.category + '\n';
+      text += '案件状态：' + (c.status || '整理中') + '\n';
+      text += '涉及金额：' + c.amount + ' 元\n';
+      text += '消费/服务日期：' + c.date + '\n\n';
+      text += '一、事实经过\n';
+      text += c.issue + '\n\n';
+      text += '二、沟通情况\n';
+      if (sorted.length) {
+        sorted.forEach(function (t, i) {
+          text += (i + 1) + '. ' + formatDateTime(t.time) + '，通过' + t.channel +
+            (t.who ? '与' + t.who : '') + '沟通：' + t.summary +
+            (t.result ? '；结果：' + t.result : '') + '。\n';
+        });
+      } else {
+        text += '暂未填写沟通记录，请补充。\n';
+      }
+      text += '\n三、证据清单\n';
+      if (evidenceHas.length) {
+        evidenceHas.forEach(function (e, i) {
+          text += (i + 1) + '. [' + (e.category || '其他') + '] ' + e.name +
+            (e.note ? '（' + e.note + '）' : '') + '\n';
+        });
+      } else {
+        text += '暂未标记“已具备”的证据，请补充订单、付款、聊天记录等。\n';
+      }
+      if (evidenceMissing.length) {
+        text += '\n待补充证据：' + evidenceMissing.map(e => e.name).join('、') + '\n';
+      }
+      text += '\n四、我的诉求\n';
+      text += c.demand + '\n\n';
+      text += '五、请求处理\n';
+      if (version === '12315') {
+        text += '请求监管部门核实上述消费纠纷，督促被投诉方依法处理，并给予明确答复。\n\n';
+      } else {
+        text += '请平台/商家核实并处理上述问题，在合理期限内给予明确答复。如需补充材料，请通过我提供的联系方式联系。\n\n';
+      }
+      text += '投诉人（化名）：【请填写】\n';
+      text += '联系方式：【请填写】\n';
+      text += '日期：' + new Date().toLocaleDateString('zh-CN') + '\n\n';
+      text += '说明：本投诉信由“证得清”根据填写内容生成，仅为草稿，请核对事实、金额、日期和证据后再提交。';
+      return text;
+    }
+
+    document.getElementById('gen-letter').addEventListener('click', function () {
+      const version = document.getElementById('letter-version').value;
+      document.getElementById('letter-output').value = buildLetter(version);
+    });
+
+    document.getElementById('copy-letter').addEventListener('click', function () {
+      const ta = document.getElementById('letter-output');
+      if (!ta.value) { showMsg('case-msg', '请先生成投诉信草稿。'); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(function () {
+          showMsg('case-msg', '投诉信已复制。', 'ok');
+        }).catch(function () {
+          ta.select();
+          document.execCommand('copy');
+          showMsg('case-msg', '投诉信已复制。', 'ok');
+        });
+      } else {
+        ta.select();
+        document.execCommand('copy');
+        showMsg('case-msg', '投诉信已复制。', 'ok');
+      }
+    });
+
+    document.getElementById('print-letter').addEventListener('click', function () {
+      const text = document.getElementById('letter-output').value;
+      if (!text) { showMsg('case-msg', '请先生成投诉信草稿再打印。'); return; }
+      const iframe = document.createElement('iframe');
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      document.body.appendChild(iframe);
+      const doc = iframe.contentWindow.document;
+      doc.open();
+      doc.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>投诉信草稿</title>' +
+        '<style>body{font-family:"Microsoft YaHei",Arial,sans-serif;line-height:1.8;padding:24px;color:#111;}' +
+        'pre{white-space:pre-wrap;word-wrap:break-word;font-family:inherit;font-size:14px;}</style>' +
+        '</head><body><pre>' + escapeHtml(text) + '</pre></body></html>');
+      doc.close();
+      iframe.contentWindow.focus();
+      setTimeout(function () { iframe.contentWindow.print(); }, 300);
+      setTimeout(function () {
+        if (document.body.contains(iframe)) document.body.removeChild(iframe);
+      }, 3000);
+    });
+
+    document.getElementById('export-md').addEventListener('click', function () {
+      const c = currentCase();
+      if (!c) return;
+      const version = document.getElementById('letter-version').value;
+      let md = '# 消费维权材料整理\n\n';
+      md += '导出时间：' + formatDateTime(new Date().toISOString()) + '\n\n';
+      md += '> 本材料仅用于个人整理和沟通，不构成法律意见。\n\n';
+      md += '## 一、案件信息\n\n';
+      md += '- 商家/平台化名：' + (c.merchant || '未填') + '\n';
+      md += '- 消费类型：' + (c.category || '未填') + '\n';
+      md += '- 案件状态：' + (c.status || '整理中') + '\n';
+      md += '- 涉及金额：' + (c.amount || '未填') + ' 元\n';
+      md += '- 消费/服务日期：' + (c.date || '未填') + '\n';
+      md += '- 问题描述：' + (c.issue || '未填') + '\n';
+      md += '- 诉求：' + (c.demand || '未填') + '\n\n';
+      md += '## 二、证据清单\n\n';
+      if (c.evidence.length) {
+        c.evidence.forEach(function (e, i) {
+          md += (i + 1) + '. [' + (e.category || '其他') + '] ' + e.name +
+            '（' + (e.has ? '已具备' : '待补充') + '）' +
+            (e.note ? ' 备注：' + e.note : '') + '\n';
+        });
+      } else {
+        md += '暂无证据条目。\n';
+      }
+      md += '\n## 三、沟通时间线\n\n';
+      const sorted = c.timeline.slice().sort(function (a, b) {
+        return new Date(a.time) - new Date(b.time);
+      });
+      if (sorted.length) {
+        sorted.forEach(function (t, i) {
+          md += (i + 1) + '. ' + formatDateTime(t.time) + ' · ' + t.channel +
+            ' · 对方：' + (t.who || '未填') + ' · 摘要：' + t.summary +
+            ' · 结果：' + (t.result || '未填') + '\n';
+        });
+      } else {
+        md += '暂无沟通记录。\n';
+      }
+      md += '\n## 四、投诉信草稿\n\n';
+      md += buildLetter(version) + '\n';
+
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '消费维权材料整理.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showMsg('case-msg', '已导出 Markdown 文件。', 'ok');
+    });
+
+    document.getElementById('evidence-search').addEventListener('input', renderEvidence);
+    document.getElementById('timeline-search').addEventListener('input', renderTimeline);
+
+    loadData();
+    renderAll();
+  </script>
+</body>
+</html>
